@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+* {
+    cursor: none !important;
+    user-select: none !important;
+    pointer-events: none !important;
+}
+
+html,
+body {
+    pointer-events: auto !important;
+}
