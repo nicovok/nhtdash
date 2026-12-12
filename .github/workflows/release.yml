@@ -1,0 +1,60 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read version
+        id: version
+        run: |
+          tag="v$(jq -r .version package.json)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release $tag already exists, nothing to do."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: oven-sh/setup-bun@v2
+        if: steps.version.outputs.exists == 'false'
+
+      - name: Install
+        if: steps.version.outputs.exists == 'false'
+        run: bun install
+
+      - name: Type check
+        if: steps.version.outputs.exists == 'false'
+        run: bunx tsc -p .
+
+      - name: Build
+        if: steps.version.outputs.exists == 'false'
+        run: bun build.ts
+
+      - name: Package
+        if: steps.version.outputs.exists == 'false'
+        run: tar -czf nhtdash-linux-x64.tar.gz nhtdash run-service.sh install-autostart.sh
+
+      - name: Publish release
+        if: steps.version.outputs.exists == 'false'
+        run: |
+          gh release create "${{ steps.version.outputs.tag }}" nhtdash-linux-x64.tar.gz \
+            --target "$GITHUB_SHA" \
+            --title "${{ steps.version.outputs.tag }}" \
+            --generate-notes
