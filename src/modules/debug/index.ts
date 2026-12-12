@@ -1,5 +1,5 @@
 import { hostname, networkInterfaces } from "node:os";
-import { updateStatus } from "@/update_status";
+import { isUpdating } from "@/updater";
 import type { AppModule } from "@modules/types";
 import packageJson from "../../../package.json";
 
@@ -30,7 +30,7 @@ const debugModule: AppModule = {
                 mode: Bun.isStandaloneExecutable ? "standalone" : "development",
                 hostname: hostname(),
                 addresses: localAddresses(),
-                updating: updateStatus.updating,
+                updating: isUpdating(),
                 startedAt,
             } satisfies DebugInfo),
     },

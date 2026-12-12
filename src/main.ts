@@ -2,14 +2,15 @@ import { $ } from "bun";
 import { dirname, join } from "path";
 import { Logger } from "@/logger";
 import { launchWebServer } from "@/server/server";
-import { findAvailablePort, isPortFree } from "@/utils";
+import { findAvailablePort } from "@/utils";
 import { launchKiosk } from "@/kiosk/launch";
 import { startModules } from "@modules";
+import { startUpdater } from "@/updater";
 import { UnsupportedPlatformError } from "./errors/unsupported_platform_error";
 
 const LOGS_FOLDER_NAME = "logs";
 const CACHE_FOLDER_NAME = "cache";
-const BASE_PATH = Bun.isStandaloneExecutable
+export const BASE_PATH = Bun.isStandaloneExecutable
     ? dirname(process.execPath)
     : join(import.meta.dir, "..");
 export const CACHE_FOLDER_PATH = join(BASE_PATH, CACHE_FOLDER_NAME);
@@ -50,6 +51,8 @@ async function main() {
 
     const kioskUrl = `http://${server.hostname}:${server.port}`;
     if (Bun.isStandaloneExecutable) launchKiosk(kioskUrl);
+
+    startUpdater();
 }
 
 await main();
