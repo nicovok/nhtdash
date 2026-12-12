@@ -11,28 +11,28 @@ function checkForBrowser() {
     return browserPath;
 }
 
-async function killKiosk() {
-    await Bun.spawn(["pkill", "firefox"]).exited;
-    for (
-        let i = 0;
-        i < 50 && (await Bun.spawn(["pgrep", "firefox"]).exited) === 0;
-        i++
-    )
-        await Bun.sleep(100);
+async function isFirefoxRunning() {
+    const pgrep = Bun.spawn(["pgrep", "firefox"], { stdout: "ignore" });
+    return (await pgrep.exited) === 0;
 }
 
 async function launchKiosk(url: string) {
     const browserPath = checkForBrowser();
-    await killKiosk();
 
-    const process = Bun.spawn([browserPath, "-kiosk", url], {
-        stdout: "ignore",
-        stderr: "ignore",
-    });
-    await process.exited;
+    if (await isFirefoxRunning()) {
+        logger.info("Kiosk window is already open, reusing it.");
+        while (await isFirefoxRunning()) await Bun.sleep(10 * 1000);
+    } else {
+        const process = Bun.spawn([browserPath, "-kiosk", url], {
+            stdout: "ignore",
+            stderr: "ignore",
+        });
+        await process.exited;
+    }
 
     logger.info("Kiosk exited, relaunching in 10s...");
-    setTimeout(() => launchKiosk(url), 10 * 1000);
+    await Bun.sleep(10 * 1000);
+    launchKiosk(url);
 }
 
 export { launchKiosk };

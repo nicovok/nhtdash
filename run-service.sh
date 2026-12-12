@@ -16,6 +16,7 @@ WorkingDirectory=$DIR
 ExecStart=$DIR/nhtdash $*
 Restart=always
 RestartSec=5
+KillMode=process
 
 [Install]
 WantedBy=graphical-session.target
