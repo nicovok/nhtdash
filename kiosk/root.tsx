@@ -1,10 +1,11 @@
-import { useEffect, useState, type FC } from "react";
+import type { FC } from "react";
 import { KioskLayout } from "@kiosk/layout";
 import { useCarousel } from "@kiosk/hooks/use_carousel";
 import { DebugScreen } from "@kiosk/debug";
+import { useDebugScreen } from "@kiosk/hooks/use_debug_screen";
+import { useServerStatus } from "@kiosk/hooks/use_server_status";
 import { SCREENS } from "@kiosk/screens";
-
-const DEBUG_SCREEN_MS = 10_000;
+import { UpdatingScreen } from "@kiosk/updating";
 
 const ScreenRotation: FC = () => {
     const { current } = useCarousel(SCREENS);
@@ -19,14 +20,13 @@ const ScreenRotation: FC = () => {
 };
 
 const Root: FC = () => {
-    const [showDebug, setShowDebug] = useState(true);
+    const { info, updating } = useServerStatus();
+    const showDebug = useDebugScreen(info);
 
-    useEffect(() => {
-        const timer = setTimeout(() => setShowDebug(false), DEBUG_SCREEN_MS);
-        return () => clearTimeout(timer);
-    }, []);
-
-    return showDebug ? <DebugScreen /> : <ScreenRotation />;
+    if (updating) return <UpdatingScreen />;
+    if (!info) return null;
+    if (showDebug) return <DebugScreen info={info} />;
+    return <ScreenRotation />;
 };
 
 export { Root };
