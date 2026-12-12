@@ -4,8 +4,10 @@ requires debian with a desktop session set to log in automatically, and firefox 
 run the following as the kiosk user rather than as root:
 
 ```bash
-gh release download --repo nicovok/nhtdash --pattern 'nhtdash-linux-x64.tar.gz'
+curl -LO https://github.com/nicovok/nhtdash/releases/latest/download/nhtdash-linux-x64.tar.gz
 mkdir -p ~/nhtdash && tar -xzf nhtdash-linux-x64.tar.gz -C ~/nhtdash && cd ~/nhtdash
 ./run-service.sh
 ./install-autostart.sh
 ```
+
+once installed, it updates itself every night from the latest release.
